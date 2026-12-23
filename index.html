@@ -20,16 +20,29 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #words button{position:absolute;left:0;top:0;min-height:44px;padding:0 10px;white-space:nowrap;font:700 24px/44px "Dancing Script",cursive;text-shadow:0 0 6px #02040f,0 0 14px #2f7bff,0 0 26px #2f7bff;will-change:transform}
 #words .seen{color:#ffc2da}
 #words button{transition:text-shadow 1.6s}#words #eyes{color:#a5f5b4}.verde #words button{text-shadow:0 0 6px #02040f,0 0 14px #17b257,0 0 26px #17b257}
+#hoja:focus{outline:none}
 #planet{position:absolute;left:50%;top:46%;border-radius:50%;transform:translate(-50%,-50%);display:none}.ready #planet{display:block}
 #say{position:absolute;left:0;right:0;bottom:24px;margin:0 auto;padding:0 22px;z-index:2;max-width:620px;min-height:5.6em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(20px,5.400vw,25px);line-height:1.35;pointer-events:none;text-shadow:0 0 10px #02040f,0 0 4px #02040f}
 #say span{animation:ap .8s ease-out}
 @keyframes ap{from{opacity:0;transform:translateY(12px)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#carta{border:0;padding:0;margin:auto;background:none;color:#14265c;width:min(92vw,460px);max-width:none;max-height:none;overflow:visible}
+#carta::backdrop{background:rgba(2,4,15,.72)}
+#hoja{position:relative;max-height:80vh;max-height:80dvh;overflow-y:auto;overscroll-behavior:contain;padding:34px 28px 30px;border-radius:6px;background:#f3f7ff;box-shadow:0 0 60px rgba(63,134,255,.55);font:700 22px/1.45 "Dancing Script",cursive;animation:hoja .8s 1.15s cubic-bezier(.2,.8,.3,1) both}
+#hoja h2{margin:0 0 14px;font-size:32px;line-height:1.2;color:#1b4fd6}#hoja p{margin:0 0 14px}#hoja .firma{margin:20px 0 0;text-align:right;color:#1b4fd6}
+@keyframes hoja{from{opacity:0;transform:translateY(90px) scale(.55)}}
+#cerrar{display:block;margin:16px auto 0;min-height:46px;padding:0 24px;border-radius:23px;background:#1b4fd6;color:#fff;font-size:17px;animation:ap .6s 1.7s both}
+#sobre{position:absolute;left:50%;top:50%;width:220px;margin:-75px 0 0 -110px;pointer-events:none;animation:sob 1.5s both}
+#sobre svg{display:block;width:100%;overflow:visible}#solapa{transform-origin:110px 4px;animation:sol .6s .55s ease-in both}
+@keyframes sob{0%{opacity:0;transform:scale(.4)}25%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(60px)}}
+@keyframes sol{to{transform:scaleY(-1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#sobre{display:none}}
 </style></head><body><main id="sky">
 <canvas id="gl" role="img" aria-label="Galaxia azul que gira alrededor de un planeta"></canvas>
 <div id="words"></div><button id="planet" aria-label="Tocar el planeta para escribir su nombre con estrellas"></button>
 <button id="star"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="34" fill="#1b4fd6" opacity=".35"/><circle r="22" fill="#3f86ff" opacity=".5"/><path d="M0-46C4-10 10-4 46 0 10 4 4 10 0 46-4 10-10 4-46 0-10-4-4-10 0-46z" fill="#fff"/></svg>Toca la estrella</button>
 <p id="say" aria-live="polite"></p></main>
+<dialog id="carta" aria-labelledby="ctit"><div id="hoja" tabindex="0"><h2 id="ctit"></h2><div id="ctxt"></div><p class="firma" id="cfir"></p></div><button id="cerrar">Cerrar carta</button>
+<div id="sobre" aria-hidden="true"><svg viewBox="0 0 220 150"><rect x="2" y="4" width="216" height="142" rx="8" fill="#2a5fe0"/><path d="M4 144L88 74h44l84 70" fill="#1b4fd6"/><path id="solapa" d="M4 5H216L110 92z" fill="#6ea2ff"/></svg></div></dialog>
 <script>{
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ====== TEXTOS QUE PUEDES CAMBIAR ====== */
@@ -37,7 +50,11 @@ const NOMBRE='Scarleth';
 const INICIO='Te hice una galaxia azul, tu color favorito.';
 const PISTA='Toca las palabras y el planeta. Acércate con dos dedos.';
 const AL_TOCAR_PLANETA='Entre millones de estrellas, siempre te elijo a ti.';
-const PALABRAS=[['Te amo','Te amo hoy, mañana y todos los días que vengan.'],['Tu sonrisa','Ninguna estrella de aquí brilla como tú cuando te ríes.'],['30 de abril','El 30 de abril de 2025 mi universo cambió de centro: ahora eres tú.'],['Tus ojos','Hice todo azul porque es tu color favorito. Pero el mío es el verde de tus ojos.'],['Mi lugar','Mi lugar favorito del universo es a tu lado.'],['Hoy','Gracias por este día juntos. Quiero guardarlo para siempre.'],['Mi deseo','Si pasa una estrella fugaz, ya sé qué pedir: muchos años más contigo.'],['El 24','Esto era solo un detalle. Tu regalo llega el 24.']];
+const PALABRAS=[['Te amo','Te amo hoy, mañana y todos los días que vengan.'],['Tu sonrisa','Ninguna estrella de aquí brilla como tú cuando te ríes.'],['30 de abril','El 30 de abril de 2025 mi universo cambió de centro: ahora eres tú.'],['Una carta',null],['Tus ojos','Hice todo azul porque es tu color favorito. Pero el mío es el verde de tus ojos.'],['Mi lugar','Mi lugar favorito del universo es a tu lado.'],['Hoy','Gracias por este día juntos. Quiero guardarlo para siempre.'],['Mi deseo','Si pasa una estrella fugaz, ya sé qué pedir: muchos años más contigo.'],['El 24','Esto era solo un detalle. Tu regalo llega el 24.']];
+/* La carta: cada texto entre comillas es un párrafo */
+const CARTA_TITULO='Para Scarleth';
+const CARTA=['Quería escribirte algo que pudieras abrir las veces que quieras, sobre todo en esos días en que te haga falta recordarlo.','Desde el 30 de abril de 2025 todo se siente distinto. Las cosas de siempre se volvieron especiales porque ahora las comparto contigo.','Me encanta tu sonrisa. Me encanta el verde de tus ojos. Y me encanta quién soy cuando estoy a tu lado.','Gracias por tu cariño, por tu paciencia y por cada momento juntos. No sé qué nos espera, pero sé que quiero vivirlo contigo.','Te hice una galaxia porque una sola estrella no me alcanzaba para decirte cuánto te amo.'];
+const CARTA_FIRMA='Con todo mi amor, hoy y siempre.';
 /* ======================================= */
 const D=[],R=Math.random,TAU=Math.PI*2,small=innerWidth<760,N=small?21000:32000,NT=8000;
 const add=(x,y,z,k,s,h)=>D.push(x,y,z,k,s,R(),R(),h,0,0);
@@ -79,7 +96,9 @@ function letters(){const c=document.createElement('canvas');c.width=1000;c.heigh
  for(let i=0;i<NT;i++){const k=Math.floor(R()*o.length/2)*2;D[i*10+8]=(o[k]+R()*2-500)/500;D[i*10+9]=(180-o[k+1]-R()*2)/500}upload();dirty=true}
 let gw=0,gv=0,ge=0,gt,t0=0,on=false,yaw=0,pit=0,vy=0,vp=0,g=0,want=0,zoom=calm?1:.5,zt=1,S=1,CW=1,CH=1,dirty=true,wa=0,lw=0;
 const VERDE='Tus ojos';function green(v){clearTimeout(gt);gw=v?1:0;dirty=true;$('sky').classList.toggle('verde',v);if(v)gt=setTimeout(()=>green(false),14000)}
-const el=PALABRAS.map(([w,m],i)=>{const b=document.createElement('button');b.textContent=w;if(w===VERDE)b.id='eyes';b.onclick=()=>{b.className='seen';say(m);green(w===VERDE)};$('words').append(b);return b});
+const el=PALABRAS.map(([w,m],i)=>{const b=document.createElement('button');b.textContent=w;if(w===VERDE)b.id='eyes';b.onclick=()=>{b.className='seen';if(!m){$('carta').showModal();$('hoja').scrollTop=0;$('hoja').focus({preventScroll:true});return}say(m);green(w===VERDE)};$('words').append(b);return b});
+$('ctit').textContent=CARTA_TITULO;$('cfir').textContent=CARTA_FIRMA;for(const t of CARTA){const p=document.createElement('p');p.textContent=t;$('ctxt').append(p)}
+$('cerrar').onclick=()=>$('carta').close();$('carta').onclick=e=>{if(e.target===$('carta'))$('carta').close()};
 function size(){const d=Math.min(devicePixelRatio||1,2);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=CW*d;cv.height=CH*d;S=Math.min(CH*.4,CW*.76);dirty=true}
 const mul=(A,B)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);return o};
 const rx=a=>[1,0,0,0,Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a)],ry=a=>[Math.cos(a),0,Math.sin(a),0,1,0,-Math.sin(a),0,Math.cos(a)],rz=a=>[Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a),0,0,0,1];
