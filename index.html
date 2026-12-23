@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>hola1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Figtree:wght@400&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#02040f;color:#eef5ff;font:18px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#sky{position:relative;height:100%;overflow:hidden}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}
+:focus-visible{outline:2px solid #9cc8ff;outline-offset:3px;border-radius:12px}
+#star{position:absolute;left:50%;top:46%;width:200px;margin-left:-100px;transform:translateY(-50%);z-index:3;transition:opacity .6s}
+#star svg{display:block;width:92px;margin:0 auto 12px;animation:pu 2s ease-in-out infinite}
+@keyframes pu{50%{transform:scale(1.18) rotate(8deg)}}
+.go #star{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#words{position:relative;z-index:2;opacity:0;visibility:hidden;transition:opacity 1.4s}.ready #words{opacity:1;visibility:visible}.name #words{opacity:.12}
+#words button{position:absolute;left:0;top:0;min-height:44px;padding:0 10px;white-space:nowrap;font:700 24px/44px "Dancing Script",cursive;text-shadow:0 0 6px #02040f,0 0 14px #2f7bff,0 0 26px #2f7bff;will-change:transform}
+#words .seen{color:#ffc2da}
+#words button{transition:text-shadow 1.6s}#words #eyes{color:#a5f5b4}.verde #words button{text-shadow:0 0 6px #02040f,0 0 14px #17b257,0 0 26px #17b257}
+#planet{position:absolute;left:50%;top:46%;border-radius:50%;transform:translate(-50%,-50%);display:none}.ready #planet{display:block}
+#say{position:absolute;left:0;right:0;bottom:24px;margin:0 auto;padding:0 22px;z-index:2;max-width:620px;min-height:5.6em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(20px,5.400vw,25px);line-height:1.35;pointer-events:none;text-shadow:0 0 10px #02040f,0 0 4px #02040f}
+#say span{animation:ap .8s ease-out}
+@keyframes ap{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="sky">
+<canvas id="gl" role="img" aria-label="Galaxia azul que gira alrededor de un planeta"></canvas>
+<div id="words"></div><button id="planet" aria-label="Tocar el planeta para escribir su nombre con estrellas"></button>
+<button id="star"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="34" fill="#1b4fd6" opacity=".35"/><circle r="22" fill="#3f86ff" opacity=".5"/><path d="M0-46C4-10 10-4 46 0 10 4 4 10 0 46-4 10-10 4-46 0-10-4-4-10 0-46z" fill="#fff"/></svg>Toca la estrella</button>
+<p id="say" aria-live="polite"></p></main>
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ====== TEXTOS QUE PUEDES CAMBIAR ====== */
+const NOMBRE='Scarleth';
+const INICIO='Te hice una galaxia azul, tu color favorito.';
+const PISTA='Toca las palabras y el planeta. Acércate con dos dedos.';
+const AL_TOCAR_PLANETA='Entre millones de estrellas, siempre te elijo a ti.';
+const PALABRAS=[['Te amo','Te amo hoy, mañana y todos los días que vengan.'],['Tu sonrisa','Ninguna estrella de aquí brilla como tú cuando te ríes.'],['30 de abril','El 30 de abril de 2025 mi universo cambió de centro: ahora eres tú.'],['Tus ojos','Hice todo azul porque es tu color favorito. Pero el mío es el verde de tus ojos.'],['Mi lugar','Mi lugar favorito del universo es a tu lado.'],['Hoy','Gracias por este día juntos. Quiero guardarlo para siempre.'],['Mi deseo','Si pasa una estrella fugaz, ya sé qué pedir: muchos años más contigo.'],['El 24','Esto era solo un detalle. Tu regalo llega el 24.']];
+/* ======================================= */
+const D=[],R=Math.random,TAU=Math.PI*2,small=innerWidth<760,N=small?21000:32000,NT=8000;
+const add=(x,y,z,k,s,h)=>D.push(x,y,z,k,s,R(),R(),h,0,0);
+for(let i=0;i<N;i++){const u=R(),r=i%6==0?1.02+Math.pow(R(),2)*.36:.3+.78*Math.pow(u,.72);add(r,R()*TAU,(R()-.5)*(r>1.03?.13:.022),0,.55+R()*R()*1.5,i<NT?1:0)}
+for(let i=0;i<2200;i++){const t=(R()*2-1),w=.02+Math.abs(t)*.3,a=R()*TAU,q=Math.sqrt(R())*w;add(Math.cos(a)*q,t*1.9,Math.sin(a)*q,1,.7+R()*R()*2.6,0)}
+for(let i=0;i<1100;i++)add(R()*2-1,R()*2-1,R(),2,.6+R()*R()*2,0);
+const VS=`attribute vec4 a;attribute vec4 b;attribute vec2 n;uniform float T,W,g,px,side,nw,gr;uniform mat3 M;uniform vec2 sc,of;varying vec4 c;
+float e(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+void main(){float k=a.w,sz=b.x,r1=b.y,r2=b.z,al=1.;vec3 col;float tw=.65+.35*sin(W*(1.+r1*3.)+r2*40.);float grow=e(T/2.8-r1*.3);vec2 s;float z=0.;
+if(k>1.5){gl_Position=vec4(a.xy,0.,1.);if(side>0.)gl_Position.x=9.;gl_PointSize=max(1.2,sz*px*.8);c=vec4(mix(vec3(.6,.78,1.),vec3(1.),r1),tw*(.25+.45*a.z));return;}
+vec3 p;
+if(k<.5){float r=a.x*mix(.01,1.,grow),an=a.y+W*.13*pow(a.x,-1.5)+(1.-grow)*7.;p=vec3(cos(an)*r,a.z*(1.+(1.-grow)*3.),sin(an)*r);
+ float w=.5+.5*sin(a.x*46.+sin(a.x*17.)*2.6+sin(an-W*.13+a.x*5.)*.9);float inn=smoothstep(.72,.3,a.x),ed=smoothstep(.86,1.,a.x)*smoothstep(1.16,1.02,a.x);
+ col=mix(vec3(.16,.34,.95),vec3(.72,.86,1.),r2*r2*w);col=mix(col,vec3(.08,.5,1.),inn*.75);col=mix(col,vec3(.22,.55,1.),ed*.7);
+ if(r2>.985)col=vec3(1.,.62,.82);al=(.1+.75*w*w+.35*inn+.4*ed)*tw*1.1;if(a.x>1.04)al=.5*tw;}
+else{p=a.xyz*grow;float h=fract(r1*7.);col=h<.45?vec3(1.):h<.65?vec3(1.,.66,.82):h<.85?vec3(.5,.78,1.):vec3(1.,.86,.62);al=.75*tw*grow;}
+vec3 q=M*p;z=q.z;float pr=3.2/(3.2-z);s=q.xy*pr;sz*=pr;al*=.72+.28*smoothstep(-1.,1.,z);
+if(length(s)<.255&&z<0.&&g<.5)al=0.;if(k>.5&&length(p)<.3)al=0.;
+float m=b.w*e(g*1.7-r1*.7);if(m>0.){vec2 t=n*nw;s=mix(s,t,m)+vec2(sin(r2*30.),cos(r2*50.))*sin(m*3.14)*.12;col=mix(col,mix(vec3(.62,.82,1.),vec3(1.),r2),m);al=mix(al,.13+.3*tw*r1,m);sz=mix(sz,(.8+r2*r2*1.1)*max(1.,nw*1.15),m);z=mix(z,1.,step(.02,m));}
+al*=mix(1.,.28,g*(1.-b.w));
+gl_Position=vec4(s*sc+of,0.,1.);if(side*z<0.)gl_Position.x=9.;gl_PointSize=max(1.2,sz*px);col=mix(col,vec3(col.r*.75+.09,col.b*.8,col.g*.62+.03),gr);c=vec4(col,al*e(T*2.));}`;
+const FS=`precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5)*2.;float g=max(0.,1.-d);gl_FragColor=vec4(c.rgb*c.a*(g*g*.7+smoothstep(.5,.1,d)*.55),1.);}`;
+/* planeta: k=0 halo, k=1 esfera */
+const PV=`attribute vec2 i;uniform vec2 of,ps;varying vec2 v;void main(){v=i;gl_Position=vec4(of+i*ps,0.,1.);}`;
+const PF=`precision highp float;varying vec2 v;uniform float W,al,k,gr;float h(vec2 p){return fract(sin(dot(p,vec2(27.1,61.7)))*4375.5);}
+float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+void main(){vec2 p=v;float d=length(p);
+if(k<.5){float g=max(0.,1.-d);gl_FragColor=vec4(mix(vec3(.05,.3,1.),vec3(.08,.5,.24),gr)*g*g*al*.95,1.);return;}
+if(d>1.)discard;vec3 n=vec3(p,sqrt(max(0.,1.-d*d)));vec2 q=vec2(p.x*.82+p.y*.57,p.y*.82-p.x*.57);
+float b=no(vec2(q.x*1.6+W*.12+n.z,q.y*7.+no(vec2(q.x*3.+W*.1,q.y*4.))*1.6));float l=max(0.,dot(n,normalize(vec3(.62,.6,.5))));
+vec3 c=mix(vec3(.02,.16,.72),vec3(.32,.74,1.),b)*(.05+1.15*l)+vec3(.8,.93,1.)*pow(l,14.)*.35;c+=vec3(.12,.45,1.)*pow(d,7.)*(.25+l);
+c=mix(c,vec3(c.r*.7+c.b*.14,c.b*.7,c.g*.56),gr);float a=smoothstep(1.,.97,d)*al;gl_FragColor=vec4(c*a,a);}`;
+const cv=$('gl'),gl=cv.getContext('webgl',{alpha:false,antialias:false});let P,Q,U={},V={},buf,pb;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p}
+function upload(){if(!gl)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D),gl.STATIC_DRAW)}
+function init(){if(!gl)return;P=prog(VS,FS);Q=prog(PV,PF);for(const n of['T','W','g','px','side','nw','gr','M','sc','of'])U[n]=gl.getUniformLocation(P,n);for(const n of['of','ps','W','al','k','gr'])V[n]=gl.getUniformLocation(Q,n);buf=gl.createBuffer();pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);upload();gl.enable(gl.BLEND);gl.clearColor(.006,.014,.055,1)}
+function letters(){const c=document.createElement('canvas');c.width=1000;c.height=360;const x=c.getContext('2d',{willReadFrequently:true});x.font='700 230px "Dancing Script",cursive';const w=x.measureText(NOMBRE).width;x.font=`700 ${Math.min(300,230*940/w)}px "Dancing Script",cursive`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(NOMBRE,500,180);
+ const d=x.getImageData(0,0,1000,360).data,o=[];for(let j=0;j<360;j+=2)for(let i=0;i<1000;i+=2)if(d[(j*1000+i)*4+3]>120)o.push(i,j);if(!o.length)return;
+ for(let i=0;i<NT;i++){const k=Math.floor(R()*o.length/2)*2;D[i*10+8]=(o[k]+R()*2-500)/500;D[i*10+9]=(180-o[k+1]-R()*2)/500}upload();dirty=true}
+let gw=0,gv=0,ge=0,gt,t0=0,on=false,yaw=0,pit=0,vy=0,vp=0,g=0,want=0,zoom=calm?1:.5,zt=1,S=1,CW=1,CH=1,dirty=true,wa=0,lw=0;
+const VERDE='Tus ojos';function green(v){clearTimeout(gt);gw=v?1:0;dirty=true;$('sky').classList.toggle('verde',v);if(v)gt=setTimeout(()=>green(false),14000)}
+const el=PALABRAS.map(([w,m],i)=>{const b=document.createElement('button');b.textContent=w;if(w===VERDE)b.id='eyes';b.onclick=()=>{b.className='seen';say(m);green(w===VERDE)};$('words').append(b);return b});
+function size(){const d=Math.min(devicePixelRatio||1,2);CW=cv.clientWidth;CH=cv.clientHeight;cv.width=CW*d;cv.height=CH*d;S=Math.min(CH*.4,CW*.76);dirty=true}
+const mul=(A,B)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o.push(A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]);return o};
+const rx=a=>[1,0,0,0,Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a)],ry=a=>[Math.cos(a),0,Math.sin(a),0,1,0,-Math.sin(a),0,Math.cos(a)],rz=a=>[Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a),0,0,0,1];
+function draw(now){requestAnimationFrame(draw);if(calm&&!dirty)return;dirty=false;const T=on?(calm?30:(now-t0)/1000):0,W=calm?6:now/1000,dt=Math.min(.05,W-lw);lw=W;
+ g=calm?want:Math.max(0,Math.min(1,g+(want?dt/1.9:-dt/1.6)));
+ zoom+=(zt-zoom)*(calm?1:on?Math.min(1,dt*(T<4?1.1:7)):0);{const z=S*.5*zoom+'px',p=$('planet').style;if(p.width!==z)p.width=p.height=z}
+ gv=calm?gw:Math.max(0,Math.min(1,gv+(gw?dt:-dt)/1.8));ge=gv*gv*(3-2*gv);
+ if(!drag){yaw+=vy;pit+=vp;vy*=.94;vp*=.94;pit*=.985}
+ const port=CW<CH,M=mul(rz(port?1.02:.86),mul(rx(.47+pit+Math.sin(W*.25)*.05),rz(0)));const m=mul(ry(yaw*.6),M);
+ /* palabras: órbita en pantalla */
+ if(!want&&!hold)wa+=dt*.07;el.forEach((b,i)=>{const a=wa+i*TAU/el.length,w=b.offsetWidth,rX=Math.min(CW*.5-w/2-6,S*1.35),y=CH*(port?.42:.4)+Math.sin(a)*CH*(port?.345:.31),k=1+.1*Math.sin(a);b.style.transform=`translate(${CW/2+Math.cos(a)*rX-w/2}px,${y-22}px) scale(${k})`});
+ if(!gl)return;const w=cv.width,h=cv.height,d=w/CW,s=S*d*zoom,ox=0,oy=.08;gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT);
+ const pts=side=>{gl.useProgram(P);gl.blendFunc(gl.ONE,gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,buf);[['a',4,0],['b',4,16],['n',2,32]].forEach(([n,c,o])=>{const l=gl.getAttribLocation(P,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,gl.FLOAT,false,40,o)});
+  gl.uniform1f(U.T,T);gl.uniform1f(U.W,W);gl.uniform1f(U.g,g);gl.uniform1f(U.gr,ge);gl.uniform1f(U.px,S*d*Math.sqrt(zoom)/(small?70:84));gl.uniform1f(U.side,side);gl.uniform1f(U.nw,Math.min(w*.47,h*.46)/s);
+  gl.uniformMatrix3fv(U.M,false,[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]]);gl.uniform2f(U.sc,2*s/w,2*s/h);gl.uniform2f(U.of,ox,oy);gl.drawArrays(gl.POINTS,0,D.length/10);for(const n of['a','b','n'])gl.disableVertexAttribArray(gl.getAttribLocation(P,n))};
+ const pl=(k,ps,al)=>{gl.useProgram(Q);gl.blendFunc(gl.ONE,k?gl.ONE_MINUS_SRC_ALPHA:gl.ONE);gl.bindBuffer(gl.ARRAY_BUFFER,pb);const l=gl.getAttribLocation(Q,'i');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);gl.uniform2f(V.of,ox,oy);gl.uniform2f(V.ps,ps/w,ps/h);gl.uniform1f(V.W,W);gl.uniform1f(V.al,al);gl.uniform1f(V.gr,ge);gl.uniform1f(V.k,k);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(l)};
+ const G=Math.max(0,Math.min(1,(T-.6)/1.6)),o=G*(1-.82*g);pts(-1);if(T>0){pl(0,s*1.5*G,o);pl(1,s*.5*G,o)}pts(1)}
+const ro=new ResizeObserver(size);ro.observe(cv);cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{init();dirty=true});
+function say(t){const s=document.createElement('span');s.textContent=t;$('say').replaceChildren(s)}
+/* girar con el dedo */
+let drag=false,hold=false,moved=0,pd=0;const F=new Map(),sky=$('sky');
+const setZ=z=>{zt=Math.max(.45,Math.min(3.2,z));dirty=true},gap=()=>{const[a,b]=[...F.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+sky.addEventListener('pointerdown',e=>{if(!on)return;if(!F.size)moved=0;F.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=true;if(F.size===2)pd=gap()});
+addEventListener('pointermove',e=>{const p=F.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ if(F.size===2){const n=gap();if(pd>0)setZ(zt*n/pd);pd=n;return}if(F.size>2||moved<6)return;vy=dx*.006;vp=dy*.005;yaw+=vy;pit=Math.max(-.9,Math.min(.9,pit+vp));dirty=true});
+const up=e=>{F.delete(e.pointerId);pd=0;drag=F.size>0};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+sky.addEventListener('click',e=>{if(moved>12&&e.detail){e.stopPropagation();e.preventDefault()}},true);
+sky.addEventListener('wheel',e=>{e.preventDefault();if(on)setZ(zt*Math.exp(-e.deltaY*.0016))},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
+$('words').onpointerenter=()=>hold=true;$('words').onpointerleave=()=>hold=false;
+/* su nombre con estrellas */
+let tm;function name(t,then){clearTimeout(tm);want=1;dirty=true;$('sky').classList.add('name');say(t);tm=setTimeout(()=>{want=0;dirty=true;$('sky').classList.remove('name');then&&then()},6500)}
+$('planet').onclick=()=>name(AL_TOCAR_PLANETA);
+$('star').onclick=()=>{if(on)return;on=true;t0=performance.now();dirty=true;$('sky').classList.add('go');setTimeout(()=>name(INICIO,()=>{$('sky').classList.add('ready');say(PISTA)}),calm?0:3000)};
+init();letters();if(document.fonts)document.fonts.load('700 230px "Dancing Script"').then(letters).catch(()=>{});requestAnimationFrame(draw);
+}</script></body></html>
